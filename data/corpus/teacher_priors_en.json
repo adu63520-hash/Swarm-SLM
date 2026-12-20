@@ -1,0 +1,29 @@
+{
+  "teacher_model": "gemma3:4b",
+  "actions": [
+    "MOVE_STAY_CURRENT",
+    "MOVE_SHORTEST_SURFACE",
+    "MOVE_SHADED_ARCADE",
+    "MOVE_UNDERGROUND_AC_LINK",
+    "MOVE_ENTER_THERMAL_REFUGE",
+    "MOVE_SCHEDULED_DESTINATION"
+  ],
+  "situational_priors": {
+    "commuter_urgent": [
+      0.1,
+      0.05,
+      0.15,
+      0.3,
+      0.2,
+      0.2
+    ],
+    "shopper_flexible": [
+      0.04762,
+      0.14286,
+      0.2381,
+      0.33333,
+      0.14286,
+      0.09524
+    ]
+  }
+}

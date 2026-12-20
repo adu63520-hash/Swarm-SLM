@@ -1,0 +1,63 @@
+{
+  "retrieved_utc": "2026-12-20T13:24:56.730031+00:00",
+  "language": "en",
+  "files": {
+    "ashrae_db2_metadata": {
+      "filename": "ashrae_db2_metadata.csv",
+      "bytes": 226093,
+      "sha256": "af6770a2b469f079cd172bd6632d1ae726a3a663515126816ff6d2d8f51bfc10",
+      "source_url": "https://raw.githubusercontent.com/CenterForTheBuiltEnvironment/ashrae-db-II/master/v2.1.0/db_metadata.csv",
+      "citation": "F\u00f6ldv\u00e1ry Li\u010dina et al. (2018), Building and Environment, 142, 502-512."
+    },
+    "ashrae_db2_measurements": {
+      "filename": "ashrae_db2_measurements.csv.gz",
+      "bytes": 3033632,
+      "sha256": "9722be588ec3e779de21679513711e2d980138359a1b44bb9775e9499bc68380",
+      "source_url": "https://raw.githubusercontent.com/CenterForTheBuiltEnvironment/ashrae-db-II/master/v2.1.0/db_measurements_v2.1.0.csv.gz",
+      "citation": "ASHRAE Global Thermal Comfort Database II v2.1.0 (CBE, UC Berkeley)."
+    },
+    "buds_wifi_occupancy": {
+      "filename": "buds_wifi_occupancy.csv",
+      "bytes": 4057035,
+      "sha256": "f5df4615c21af592e07681b5bdeb75a95419fc95b3749794ac95a0c71f0cca00",
+      "source_url": "https://raw.githubusercontent.com/buds-lab/elastic-buildings/master/meter_data/occupancy_wifi_2018-2020.csv",
+      "citation": "Zhan & Chong / Miller BUDS Lab (elastic-buildings): District Wi-Fi Occupancy & Cooling Dataset."
+    },
+    "buds_cooling_kwh": {
+      "filename": "buds_cooling_kwh.csv",
+      "bytes": 8593154,
+      "sha256": "fd29fb0fbfa380168b1351a5c5ebe4ad1bf3cfb0a7f74a8f294fa1c712297ff7",
+      "source_url": "https://raw.githubusercontent.com/buds-lab/elastic-buildings/master/meter_data/cooling_kWh_2018-2020.csv",
+      "citation": "BUDS Lab (elastic-buildings): District Hourly Chilled-Water Cooling Energy (kWh)."
+    },
+    "bdg2_metadata": {
+      "filename": "bdg2_metadata.csv",
+      "bytes": 272024,
+      "sha256": "992d0b29f24f96ad4332bc4dbb534b7bdd7dd2689aad093f94e93068ecddca02",
+      "source_url": "https://media.githubusercontent.com/media/buds-lab/building-data-genome-project-2/master/data/metadata/metadata.csv",
+      "citation": "Miller et al. (2020), The Building Data Genome Project 2, Scientific Data, 7, 368."
+    },
+    "bdg2_weather": {
+      "filename": "bdg2_weather.csv",
+      "bytes": 19457782,
+      "sha256": "a8189f1c6acdf3b9933a9e6354b8e7c1278cd56a7075929623a17565d44f04bd",
+      "source_url": "https://media.githubusercontent.com/media/buds-lab/building-data-genome-project-2/master/data/weather/weather.csv",
+      "citation": "Miller et al. (2020), BDG2 Hourly Meteorological Records."
+    },
+    "nyc_tod_hourly_ridership": {
+      "filename": "nyc_tod_hourly_ridership.csv",
+      "bytes": 8870696,
+      "sha256": "871d97594abfb900c6e9252ca76ed7981b6fba1d74f45bf89405522ecc8f81eb",
+      "source_url": "https://data.ny.gov/resource/wujg-7c2s.csv",
+      "citation": "Metropolitan Transportation Authority (2024), MTA Subway Hourly Ridership by Station Complex, NY Open Data."
+    },
+    "bdg2_electricity_sample": {
+      "filename": "bdg2_electricity_sample.csv",
+      "bytes": 21791784,
+      "sha256": "36e11fb9001483fb5a28d34ed956a3f9c360378ad7f7af5906e424ba788b2f32",
+      "sampled_max_lines": 2401,
+      "source_url": "https://media.githubusercontent.com/media/buds-lab/building-data-genome-project-2/master/data/meters/cleaned/electricity_cleaned.csv",
+      "citation": "Miller et al. (2020), BDG2 Cleaned Hourly Building Electricity Profiles."
+    }
+  }
+}

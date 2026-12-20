@@ -1,0 +1,63 @@
+{
+  "gemma3_4b": {
+    "model": "gemma3:4b",
+    "n_agents": 50,
+    "valid_decisions": 50,
+    "invalid_decisions": 0,
+    "action_counts": [
+      0,
+      0,
+      0,
+      34,
+      16,
+      0
+    ],
+    "action_shares": [
+      0.0,
+      0.0,
+      0.0,
+      0.68,
+      0.32,
+      0.0
+    ],
+    "entropy_bits": 0.9044,
+    "max_entropy_bits": 2.585,
+    "mode_collapse_top1_pct": 68.0,
+    "total_step_latency_ms": 12111.06,
+    "mean_agent_latency_ms": 242.21,
+    "throughput_agents_per_sec": 4.13,
+    "extrapolated_10k_step_s": 2422.2,
+    "extrapolated_50k_step_s": 12111.1
+  },
+  "swarm_slm": {
+    "model": "Swarm-SLM (13.38M, Mean-Field)",
+    "n_agents": 50,
+    "valid_decisions": 50,
+    "invalid_decisions": 0,
+    "action_counts": [
+      3,
+      0,
+      12,
+      22,
+      11,
+      2
+    ],
+    "action_shares": [
+      0.06,
+      0.0,
+      0.24,
+      0.44,
+      0.22,
+      0.04
+    ],
+    "entropy_bits": 1.9251,
+    "max_entropy_bits": 2.585,
+    "mode_collapse_top1_pct": 44.0,
+    "total_step_latency_ms": 4.83,
+    "mean_agent_latency_ms": 0.097,
+    "throughput_agents_per_sec": 10347.0,
+    "measured_10k_step_s": 0.581,
+    "measured_50k_step_s": 2.949
+  },
+  "speedup_n50": 2507.5
+}

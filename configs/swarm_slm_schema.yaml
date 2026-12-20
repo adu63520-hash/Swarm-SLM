@@ -1,0 +1,108 @@
+# Canonical English 5D Token Vocabulary & Physical Coupling Schema for Swarm-SLM
+project:
+  name: "Swarm-SLM-TOD-Energy"
+  timestep_minutes: 15
+  steps_per_day: 96
+  language: "en"
+
+# Dimension 1: Agent Static Persona & Schedule Conditioning (c_i)
+persona_tokens:
+  archetypes:
+    - "ROLE_OFFICE_COMMUTER"     # Rigid work arrival/departure, moderate thermal tolerance
+    - "ROLE_RETAIL_SHOPPER"      # Flexible route & dwell time, high commercial atrium affinity
+    - "ROLE_LOCAL_RESIDENT"      # Flexible schedule, high thermal sensitivity
+    - "ROLE_TRANSIT_PASSENGER"   # Tight transfer constraint across metro/bus TOD nodes
+    - "ROLE_VULNERABLE_SENIOR"   # High heat-stress vulnerability, strong thermal-refuge seeking
+  thermal_sensitivity:
+    - "SENS_LOW"
+    - "SENS_NEUTRAL"
+    - "SENS_HIGH"
+  social_group:
+    - "GROUP_SOLO"
+    - "GROUP_DYAD"
+    - "GROUP_FAMILY"
+
+# Dimension 2: 3D TOD Architectural-Urban Spatial Topology (v_t)
+spatial_node_types:
+  - code: "SPACE_STREET_EXPOSED"
+    hvac_mode: "OUTDOOR_UNSHADED"
+    base_capacity_per_100m2: 80
+    description: "Sun-exposed ground-level urban street canyon"
+  - code: "SPACE_ARCADE_SHADED"
+    hvac_mode: "SEMI_OUTDOOR_SHADED"
+    base_capacity_per_100m2: 75
+    description: "Shaded ground colonnade or elevated covered skybridge"
+  - code: "SPACE_UNDERGROUND_LINK"
+    hvac_mode: "CENTRAL_AC_TRANSIT"
+    base_capacity_per_100m2: 90
+    description: "Air-conditioned underground pedestrian concourse linking metro and malls"
+  - code: "SPACE_TOD_MALL_ATRIUM"
+    hvac_mode: "CENTRAL_AC_PUBLIC"
+    base_capacity_per_100m2: 65
+    description: "Large-volume air-conditioned commercial atrium and retail zone"
+  - code: "SPACE_METRO_CONCOURSE"
+    hvac_mode: "CENTRAL_AC_TRANSIT"
+    base_capacity_per_100m2: 110
+    description: "TOD metro ticketing hall and platform interchange"
+  - code: "SPACE_OFFICE_ZONE"
+    hvac_mode: "ZONAL_CONTROLLABLE_AC"
+    base_capacity_per_100m2: 20
+    description: "Enclosed or open-plan office thermal zone with controllable setpoint/plugs"
+  - code: "SPACE_RESIDENTIAL_UNIT"
+    hvac_mode: "INDIVIDUAL_SPLIT_AC"
+    base_capacity_per_100m2: 8
+    description: "Surrounding high-density TOD residential apartment unit"
+
+# Dimension 3: Microclimate & Indoor Thermal Stimuli Quantization (e_t)
+environmental_tokens:
+  outdoor_utci_bins:
+    - {token: "UTCI_COMFORT",      min_c: -10.0, max_c: 26.0, stress_level: 0}
+    - {token: "UTCI_MODERATE_HEAT", min_c: 26.0, max_c: 32.0, stress_level: 1}
+    - {token: "UTCI_STRONG_HEAT",   min_c: 32.0, max_c: 38.0, stress_level: 2}
+    - {token: "UTCI_VERY_STRONG",   min_c: 38.0, max_c: 46.0, stress_level: 3}
+    - {token: "UTCI_EXTREME_HEAT",  min_c: 46.0, max_c: 60.0, stress_level: 4}
+  indoor_top_bins:
+    - {token: "TOP_COOL",          min_c: 16.0, max_c: 22.5}
+    - {token: "TOP_NEUTRAL",       min_c: 22.5, max_c: 25.5}
+    - {token: "TOP_SLIGHT_WARM",   min_c: 25.5, max_c: 27.5}
+    - {token: "TOP_WARM_STUFFY",   min_c: 27.5, max_c: 31.0}
+    - {token: "TOP_HOT_UNCOND",    min_c: 31.0, max_c: 45.0}
+  thermal_shock_bins:
+    - "SHOCK_COOLING_RELIEF"   # Stepping from hot outdoor into cool AC zone (Delta_T <= -6 C)
+    - "SHOCK_MILD"             # |Delta_T| < 6 C
+    - "SHOCK_HEAT_EXPOSURE"    # Stepping from cool AC zone into hot street (Delta_T >= +6 C)
+
+# Dimension 4: Swarm Mean-Field & Crowding Perception Tokens (m_t)
+swarm_tokens:
+  crowding_bins:
+    - {token: "CROWD_SPARSE",    min_ratio: 0.0,  max_ratio: 0.35}
+    - {token: "CROWD_MODERATE",  min_ratio: 0.35, max_ratio: 0.70}
+    - {token: "CROWD_DENSE",     min_ratio: 0.70, max_ratio: 0.95}
+    - {token: "CROWD_CONGESTED", min_ratio: 0.95, max_ratio: 2.00}
+  neighbor_inflow_trend:
+    - "FLOW_EASING"
+    - "FLOW_STEADY"
+    - "FLOW_SURGING"
+
+# Dimension 5: Output Behavioral Actions & Building Energy Triggers (a_t)
+action_tokens:
+  spatial_transition:
+    - "MOVE_STAY_CURRENT"          # Remain in current zone
+    - "MOVE_SHORTEST_SURFACE"      # Direct surface street route
+    - "MOVE_SHADED_ARCADE"         # Detour via shaded arcade/skybridge
+    - "MOVE_UNDERGROUND_AC_LINK"   # Reroute into AC underground pedestrian link
+    - "MOVE_ENTER_THERMAL_REFUGE"  # Dwell in TOD mall atrium for cooling relief
+    - "MOVE_SCHEDULED_DESTINATION" # Proceed to primary anchor (office/metro/home)
+  metabolic_activity:
+    - {token: "ACT_SEATED_REST",   sensible_w: 65.0,  latent_w: 40.0, met: 1.0}
+    - {token: "ACT_OFFICE_WORK",   sensible_w: 75.0,  latent_w: 55.0, met: 1.2}
+    - {token: "ACT_RETAIL_BROWSE", sensible_w: 90.0,  latent_w: 75.0, met: 1.6}
+    - {token: "ACT_BRISK_WALK",    sensible_w: 115.0, latent_w: 135.0, met: 2.4}
+  energy_interaction:
+    - {token: "ENG_PASSIVE_NONE",      delta_setpoint_c: 0.0,  plug_w: 0.0,   door_flux_event: 0}
+    - {token: "ENG_PORTAL_CROSSING",   delta_setpoint_c: 0.0,  plug_w: 0.0,   door_flux_event: 1}
+    - {token: "ENG_WORKSTATION_ON",    delta_setpoint_c: 0.0,  plug_w: 140.0, door_flux_event: 0}
+    - {token: "ENG_COOL_SETPOINT_1C",  delta_setpoint_c: -1.0, plug_w: 0.0,   door_flux_event: 0}
+    - {token: "ENG_COOL_SETPOINT_2C",  delta_setpoint_c: -2.0, plug_w: 0.0,   door_flux_event: 0}
+    - {token: "ENG_ECO_SETBACK_UP",    delta_setpoint_c: 1.5,  plug_w: 0.0,   door_flux_event: 0}
+    - {token: "ENG_AC_SWITCH_OFF",     delta_setpoint_c: 0.0,  plug_w: 0.0,   door_flux_event: 0}

@@ -1,0 +1,37 @@
+{
+  "source": "NYC Local Law 84 (Socrata 5zyy-y8am), Midtown Manhattan zipcodes 10001/10016-10020/10036",
+  "total_filtered_buildings": 4610,
+  "by_property_type": {
+    "Office": {
+      "n_buildings": 1710,
+      "q25_kwh_m2": 154.6,
+      "median_kwh_m2": 194.3,
+      "mean_kwh_m2": 208.6,
+      "q75_kwh_m2": 247.2
+    },
+    "Multifamily Housing": {
+      "n_buildings": 1772,
+      "q25_kwh_m2": 181.4,
+      "median_kwh_m2": 225.1,
+      "mean_kwh_m2": 235.8,
+      "q75_kwh_m2": 279.2
+    },
+    "Retail Store": {
+      "n_buildings": 31,
+      "q25_kwh_m2": 204.6,
+      "median_kwh_m2": 277.0,
+      "mean_kwh_m2": 324.2,
+      "q75_kwh_m2": 442.7
+    },
+    "Hotel": {
+      "n_buildings": 561,
+      "q25_kwh_m2": 228.7,
+      "median_kwh_m2": 292.1,
+      "mean_kwh_m2": 308.0,
+      "q75_kwh_m2": 364.7
+    }
+  },
+  "tod_district_median_eui_kwh_m2": 208.8,
+  "tod_district_q25_kwh_m2": 166.2,
+  "tod_district_q75_kwh_m2": 263.1
+}

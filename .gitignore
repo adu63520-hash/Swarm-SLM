@@ -1,0 +1,38 @@
+# Python & environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+uv.lock
+
+# Large raw datasets & temporary downloads (reproducible via fetch_open_datasets.py)
+data/raw/*.csv
+data/raw/*.csv.gz
+data/raw/*.png
+data/raw/*.json
+!data/raw/DATA_PROVENANCE.json
+
+# Large tokenized corpora & model weights (reproducible via build_pretraining_corpus.py & Colab)
+data/corpus/*.jsonl
+*.pt
+*.pth
+*.tar.gz
+colab_bundle.tar.gz
+
+# Local scratch & template archive files
+Download+*.zip
+*.wps
+下载.png
+
+# LaTeX build artifacts
+paper/sn-article-template/*.aux
+paper/sn-article-template/*.log
+paper/sn-article-template/*.out
+paper/sn-article-template/*.bbl
+paper/sn-article-template/*.blg
+paper/sn-article-template/*.fls
+paper/sn-article-template/*.fdb_latexmk
+paper/sn-article-template/*.synctex.gz
+paper/sn-article-template/user-manual.pdf
+paper/sn-article-template/empty.eps
+paper/sn-article-template/fig.eps

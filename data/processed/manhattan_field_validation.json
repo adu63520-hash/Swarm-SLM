@@ -1,0 +1,10 @@
+{
+  "city": "Midtown Manhattan, New York City, USA",
+  "dataset": "MTA Subway Hourly Ridership (July 1\u201314, 2024, Weekdays)",
+  "gis_basemap": "CartoDB Positron light_all @2x (EPSG:3857)",
+  "total_manhattan_complexes": 123,
+  "mean_pearson_r_top12": 0.546,
+  "median_pearson_r_top12": 0.5361,
+  "mean_normalized_mae_top12": 0.1929,
+  "predicted_midday_heatwave_ac_refuge_share": 0.5823
+}

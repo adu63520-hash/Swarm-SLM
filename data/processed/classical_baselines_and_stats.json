@@ -1,0 +1,99 @@
+{
+  "models": {
+    "markov_1st_order": {
+      "ce_loss": 1.3502,
+      "top1_acc": 0.5276,
+      "top1_ci95": [
+        0.5234,
+        0.5319
+      ],
+      "top2_acc": 0.6476,
+      "active_top1_acc": 0.254,
+      "active_top2_acc": 0.4828,
+      "ece": 0.0047,
+      "jsd_bits": 2e-05,
+      "wasserstein_1": 0.0148
+    },
+    "multinomial_logreg": {
+      "ce_loss": 1.3017,
+      "top1_acc": 0.5406,
+      "top1_ci95": [
+        0.5368,
+        0.5449
+      ],
+      "top2_acc": 0.6744,
+      "active_top1_acc": 0.2923,
+      "active_top2_acc": 0.5405,
+      "ece": 0.0183,
+      "jsd_bits": 7e-05,
+      "wasserstein_1": 0.0072
+    },
+    "swarm_slm_13m": {
+      "ce_loss": 1.2398,
+      "top1_acc": 0.5629,
+      "top1_ci95": [
+        0.5593,
+        0.5669
+      ],
+      "top2_acc": 0.6971,
+      "active_top1_acc": 0.3061,
+      "active_top2_acc": 0.563,
+      "ece": 0.0157,
+      "jsd_bits": 0.00023,
+      "wasserstein_1": 0.035
+    },
+    "tabular_mlp": {
+      "ce_loss": 1.2729,
+      "top1_acc": 0.5505,
+      "top1_ci95": [
+        0.5466,
+        0.5549
+      ],
+      "top2_acc": 0.685,
+      "active_top1_acc": 0.2956,
+      "active_top2_acc": 0.5479,
+      "ece": 0.0088,
+      "jsd_bits": 0.00015,
+      "wasserstein_1": 0.0378,
+      "params": 23878
+    },
+    "gru_2layer": {
+      "ce_loss": 1.2493,
+      "top1_acc": 0.5591,
+      "top1_ci95": [
+        0.5555,
+        0.5631
+      ],
+      "top2_acc": 0.6921,
+      "active_top1_acc": 0.3,
+      "active_top2_acc": 0.555,
+      "ece": 0.0077,
+      "jsd_bits": 0.00019,
+      "wasserstein_1": 0.0219,
+      "params": 178374
+    }
+  },
+  "hypothesis_tests_traj_nll": {
+    "swarm_slm_vs_markov": {
+      "mann_whitney_u": 125694.0,
+      "p_value": 7.337565838928639e-20,
+      "cohens_d": 0.343
+    },
+    "swarm_slm_vs_logreg": {
+      "mann_whitney_u": 150258.0,
+      "p_value": 3.619257427089906e-07,
+      "cohens_d": 0.196
+    }
+  },
+  "macro_5seed_summary": {
+    "static_ubem_peak_mw": 3.153,
+    "no_mf_peak_mw": "3.994 \u00b1 0.069",
+    "full_slm_peak_mw": "3.664 \u00b1 0.063",
+    "refuge_reduction_pct": 25.4
+  },
+  "llm_comparison": {
+    "gemma3_4b_entropy": 0.9044,
+    "swarm_slm_entropy": 1.9251,
+    "speedup_n50": 2507.5
+  }
+}

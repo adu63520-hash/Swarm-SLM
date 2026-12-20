@@ -1,0 +1,194 @@
+{
+  "buds_holdout_25_to_12": {
+    "n_train_buildings": 25,
+    "n_holdout_buildings": 12,
+    "fitted_slope": 0.2192,
+    "fitted_intercept": 0.5783,
+    "static_mean_rmse": 0.2511,
+    "dynamic_mean_rmse": 0.2433,
+    "rmse_reduction_pct": 3.08,
+    "holdout_mean_pearson_r": 0.3876
+  },
+  "counterfactual_s0_to_s4": [
+    {
+      "id": "S0",
+      "name": "Static ASHRAE Schedule",
+      "dyn": false,
+      "heat": false,
+      "crowd": false,
+      "qah": false,
+      "peak_mw": 4.551,
+      "daily_mwh": 56.059,
+      "inf_mw": 0.018,
+      "refuge_ratio": 0.188,
+      "canyon_dt": 0.0
+    },
+    {
+      "id": "S1",
+      "name": "+ Routine Dynamic Crowd",
+      "dyn": true,
+      "heat": false,
+      "crowd": false,
+      "qah": false,
+      "peak_mw": 4.767,
+      "daily_mwh": 63.825,
+      "inf_mw": 0.102,
+      "refuge_ratio": 0.282,
+      "canyon_dt": 0.0
+    },
+    {
+      "id": "S2",
+      "name": "+ Heatwave Adaptation (No MF)",
+      "dyn": true,
+      "heat": true,
+      "crowd": false,
+      "qah": false,
+      "peak_mw": 5.617,
+      "daily_mwh": 81.679,
+      "inf_mw": 0.269,
+      "refuge_ratio": 0.753,
+      "canyon_dt": 0.0
+    },
+    {
+      "id": "S3",
+      "name": "+ Congestion Equilibrium",
+      "dyn": true,
+      "heat": true,
+      "crowd": true,
+      "qah": false,
+      "peak_mw": 5.274,
+      "daily_mwh": 78.375,
+      "inf_mw": 0.239,
+      "refuge_ratio": 0.563,
+      "canyon_dt": 0.0
+    },
+    {
+      "id": "S4",
+      "name": "+ Canyon Waste-Heat Feedback",
+      "dyn": true,
+      "heat": true,
+      "crowd": true,
+      "qah": true,
+      "peak_mw": 5.323,
+      "daily_mwh": 78.899,
+      "inf_mw": 0.239,
+      "refuge_ratio": 0.563,
+      "canyon_dt": 0.302
+    }
+  ],
+  "typologies_and_interventions": {
+    "simulation_mode": "REAL_CLOSED_LOOP_SWARM_SLM_GPU (N=5,000)",
+    "typologies": [
+      {
+        "daily_mwh": 39.39,
+        "peak_mw": 2.74,
+        "inf_peak_mw": 0.188,
+        "refuge_crowding": 8.44,
+        "heat_exposure_raw": 1.8809077,
+        "code": "Type A",
+        "name": "Open Surface\nDistrict",
+        "heat_exposure_idx": 16.2
+      },
+      {
+        "daily_mwh": 48.65,
+        "peak_mw": 3.46,
+        "inf_peak_mw": 0.136,
+        "refuge_crowding": 1.022,
+        "heat_exposure_raw": 5.805663854,
+        "code": "Type B",
+        "name": "Continuous\nShaded Arcade",
+        "heat_exposure_idx": 50.1
+      },
+      {
+        "daily_mwh": 52.26,
+        "peak_mw": 3.76,
+        "inf_peak_mw": 0.138,
+        "refuge_crowding": 0.439,
+        "heat_exposure_raw": 13.763772166999999,
+        "code": "Type C",
+        "name": "Centralized\nMall Complex",
+        "heat_exposure_idx": 118.9
+      },
+      {
+        "daily_mwh": 54.65,
+        "peak_mw": 3.73,
+        "inf_peak_mw": 0.109,
+        "refuge_crowding": 0.416,
+        "heat_exposure_raw": 13.489255797,
+        "code": "Type D",
+        "name": "High-Conn.\nUnderground Net.",
+        "heat_exposure_idx": 116.5
+      },
+      {
+        "daily_mwh": 47.75,
+        "peak_mw": 3.66,
+        "inf_peak_mw": 0.056,
+        "refuge_crowding": 0.514,
+        "heat_exposure_raw": 11.727604779462,
+        "code": "Type E",
+        "name": "Distributed\nSmall Refuges",
+        "heat_exposure_idx": 101.3
+      },
+      {
+        "daily_mwh": 52.17,
+        "peak_mw": 3.78,
+        "inf_peak_mw": 0.119,
+        "refuge_crowding": 0.57,
+        "heat_exposure_raw": 11.5769427675,
+        "code": "Type F",
+        "name": "Hybrid 3D\nTOD (Baseline)",
+        "heat_exposure_idx": 100.0
+      }
+    ],
+    "interventions": [
+      {
+        "name": "Baseline (Type F)",
+        "daily_mwh": 52.15,
+        "peak_mw": 3.69,
+        "delta_energy_pct": -0.04,
+        "delta_peak_pct": -2.38,
+        "delta_exposure_pct": 1.14
+      },
+      {
+        "name": "+30% Street Shading",
+        "daily_mwh": 48.79,
+        "peak_mw": 3.42,
+        "delta_energy_pct": -6.48,
+        "delta_peak_pct": -9.52,
+        "delta_exposure_pct": -7.76
+      },
+      {
+        "name": "Distributed Refuges",
+        "daily_mwh": 47.76,
+        "peak_mw": 3.42,
+        "delta_energy_pct": -8.45,
+        "delta_peak_pct": -9.52,
+        "delta_exposure_pct": 1.57
+      },
+      {
+        "name": "Higher UG Connectivity",
+        "daily_mwh": 54.68,
+        "peak_mw": 3.73,
+        "delta_energy_pct": 4.81,
+        "delta_peak_pct": -1.32,
+        "delta_exposure_pct": 15.59
+      },
+      {
+        "name": "+1 \u00b0C AC Setpoint",
+        "daily_mwh": 47.89,
+        "peak_mw": 3.44,
+        "delta_energy_pct": -8.2,
+        "delta_peak_pct": -8.99,
+        "delta_exposure_pct": 7.63
+      },
+      {
+        "name": "Portal Vestibule Buffers",
+        "daily_mwh": 51.17,
+        "peak_mw": 3.59,
+        "delta_energy_pct": -1.92,
+        "delta_peak_pct": -5.03,
+        "delta_exposure_pct": -0.25
+      }
+    ]
+  }
+}

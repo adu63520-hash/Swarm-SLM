@@ -1,0 +1,50 @@
+{
+  "baseline_peak_mw": 5.323,
+  "rows": [
+    {
+      "parameter": "Outdoor Heatwave UTCI (\u00b13.5 \u00b0C)",
+      "low_mw": 4.754,
+      "high_mw": 5.892,
+      "delta_low_mw": -0.569,
+      "delta_high_mw": 0.569,
+      "total_swing_mw": 1.139,
+      "total_swing_pct": 21.39
+    },
+    {
+      "parameter": "Occupant Heat Sensitivity (\u00b11.5 \u00b0C)",
+      "low_mw": 5.196,
+      "high_mw": 5.451,
+      "delta_low_mw": -0.128,
+      "delta_high_mw": 0.128,
+      "total_swing_mw": 0.255,
+      "total_swing_pct": 4.79
+    },
+    {
+      "parameter": "Portal Infiltration \u03ba_door (\u00b130%)",
+      "low_mw": 5.251,
+      "high_mw": 5.395,
+      "delta_low_mw": -0.072,
+      "delta_high_mw": 0.072,
+      "total_swing_mw": 0.143,
+      "total_swing_pct": 2.69
+    },
+    {
+      "parameter": "Thermostat Setpoint Amp. (\u00b130%)",
+      "low_mw": 5.266,
+      "high_mw": 5.38,
+      "delta_low_mw": -0.057,
+      "delta_high_mw": 0.057,
+      "total_swing_mw": 0.114,
+      "total_swing_pct": 2.14
+    },
+    {
+      "parameter": "UWG Feedback \u03b3 (0.025\u20130.075 \u00b0C/MW)",
+      "low_mw": 5.298,
+      "high_mw": 5.352,
+      "delta_low_mw": -0.025,
+      "delta_high_mw": 0.029,
+      "total_swing_mw": 0.054,
+      "total_swing_pct": 1.02
+    }
+  ]
+}
