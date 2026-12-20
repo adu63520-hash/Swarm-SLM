@@ -99,20 +99,21 @@ Table~\ref{tab1} and Figure~\ref{fig4} expose two clear failures of the general-
 \begin{table}[ht]
 \centering
 \caption{Live head-to-head comparison between local \texttt{gemma3:4b} and pretrained Swarm-SLM on the same workstation (AMD Radeon 8060S, 64~GB unified memory) at 13:00 ($\mathrm{UTCI}=40.5\,^\circ\mathrm{C}$).}\label{tab1}
-\resizebox{\textwidth}{!}{%
+\small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
-Metric & \texttt{gemma3:4b} (Ollama) & \textbf{Swarm-SLM (13.38M)} & Advantage \\
+Metric & \texttt{gemma3:4b} & \textbf{Swarm-SLM} & Advantage \\
 \midrule
 Model footprint & $\sim$3.4~GB (Q4) & \textbf{52~MB (FP32)} & 65$\times$ smaller \\
 Action entropy $H$ (bits, max 2.585) & 0.904 & \textbf{1.925} & +1.021~bits \\
 Top-1 concentration (mode collapse) & 68.0\% & \textbf{44.0\%} & $-$24.0~pp \\
 Step latency ($N=50$, measured) & 12,111.1~ms & \textbf{4.83~ms} & \textbf{2,507$\times$ faster} \\
 Throughput (agents/s) & 4.13 & \textbf{10,347} & 2,505$\times$ higher \\
-Step time at $N=10{,}000$ & $\sim$2,422~s (extrap.) & \textbf{0.581~s} (meas.) & City-scale ready \\
-Step time at $N=50{,}000$ & $\sim$12,111~s (extrap.) & \textbf{2.949~s} (meas.) & Interactive \\
+Step time at $N=10{,}000$ & $\sim$2,422~s (ext.) & \textbf{0.581~s} (meas.) & City-scale \\
+Step time at $N=50{,}000$ & $\sim$12,111~s (ext.) & \textbf{2.949~s} (meas.) & Interactive \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table}
 
 \begin{figure}[ht]
@@ -144,11 +145,11 @@ Across six real closed-loop urban spatial typologies (Type~A--F, $N=5{,}000$ GPU
 \begin{table}[ht]
 \centering
 \caption{Stratified counterfactual decomposition (S0--S4) keeping building parameters, meteorology, infiltration physics, and population ($N=10{,}000$) fixed.}\label{tab3}
-\setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{%
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
-Scenario & Dyn. & Heat Adapt. & Crowd Eq. & Waste Heat & Peak (MW) & Daily (MWh) & Refuge $\rho$ \\
+Scenario & Dyn. & Heat & Crowd & Waste & Peak (MW) & Daily (MWh) & Refuge $\rho$ \\
 \midrule
 S0 Static ASHRAE & $\times$ & $\times$ & $\times$ & $\times$ & 4.551 & 56.06 & 0.188 \\
 S1 + Routine crowd & $\checkmark$ & $\times$ & $\times$ & $\times$ & 4.767 & 63.83 & 0.282 \\
@@ -156,7 +157,7 @@ S2 + Heat adapt.\ (no MF) & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & 
 S3 + Congestion eq. & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & 5.274 & 78.38 & 0.563 \\
 \textbf{S4 + Canyon feedback} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{5.323} & \textbf{78.90} & \textbf{0.563} \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table}
 
 \begin{figure}[ht]
@@ -170,11 +171,11 @@ Finally, we benchmark Swarm-SLM against four progressive baselines trained on th
 \begin{table}[ht]
 \centering
 \caption{Progressive baselines (statistical, nonlinear, recurrent) versus Swarm-SLM on the identical 57,600-step held-out validation split (Active Top-2 excludes \texttt{Stay}, $n=27{,}212$).}\label{tab2}
-\setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{%
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
-Model & Params & CE ($\downarrow$) & Top-1 (95\% CI) & Act.\ Top-2 & ECE ($\downarrow$) & JSD (bits) & $W_1$ \\
+Model & Params & CE ($\downarrow$) & Top-1 (95\% CI) & Act.\ Top-2 & ECE ($\downarrow$) & JSD & $W_1$ \\
 \midrule
 1st-Order Markov & 42 & 1.3502 & 52.8\% (52.3--53.2) & 48.28\% & 0.0047 & 0.00002 & 0.0148 \\
 Multinomial LogReg & 378 & 1.3017 & 54.1\% (53.7--54.5) & 54.05\% & 0.0183 & 0.00007 & 0.0072 \\
@@ -182,7 +183,7 @@ Tabular MLP (no mem.) & 23,878 & 1.2729 & 55.1\% (54.7--55.5) & 54.79\% & 0.0088
 2-Layer GRU (no MF) & 178,374 & 1.2493 & 55.9\% (55.6--56.3) & 55.50\% & 0.0077 & 0.00019 & 0.0219 \\
 \textbf{Swarm-SLM (MF)} & \textbf{13.38M} & \textbf{1.2398} & \textbf{56.3\% (55.9--56.7)} & \textbf{56.30\%} & \textbf{0.0157} & \textbf{0.00023} & \textbf{0.0350} \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table}
 
 \section{Discussion}\label{sec3}
