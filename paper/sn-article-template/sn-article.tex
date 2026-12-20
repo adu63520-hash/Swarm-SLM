@@ -197,19 +197,17 @@ Several limitations guide future work. First, our pretraining corpus combines em
 
 \section{Methods}\label{sec4}
 
-\subsection{3D TOD Spatial Graph and 5D English Token Grammar}\label{sec4_1}
+\subsection{Spatial Representation and 5D Behavioral Grammar}\label{sec4_1}
 
 We represent a high-density 3D TOD district as a directed graph $\mathcal{G}=(\mathcal{V},\mathcal{E})$ with seven architectural zone types: sun-exposed street canyon, shaded arcade/skybridge, air-conditioned underground link, TOD mall atrium, metro concourse, office tower zone, and residential unit. Each node $v$ stores its floor area $A_v$, nominal capacity $C_v$, solar exposure, and HVAC control regime. At every 15-min step $t \in \{1,\dots,96\}$, each agent $i$ receives a composite 5D English state tuple $s_t^{(i)}=(c_i, v_t^{(i)}, e_t, m_t, h_{<t}^{(i)})$ drawn from a 58-token vocabulary covering persona, thermal sensitivity, social group, zone type, UTCI bin, indoor $T_{\mathrm{op}}$ bin, thermal shock, crowding ratio, and neighbor inflow trend. Continuous physical values $[\mathrm{UTCI}, T_{\mathrm{op}}, \rho_t, t/24]$ enter through a differentiable linear projection so exact gradients can be computed with respect to temperature.
 
-\subsection{Architecture and $O(N)$ Spatial Mean-Field Coupling}\label{sec4_2}
+\subsection{Swarm-SLM Architecture and Two-Stage Pretraining}\label{sec4_2}
 
 Swarm-SLM is a 6-layer pre-norm Transformer ($d_{\mathrm{model}}=384$, 6 attention heads, $d_{\mathrm{ff}}=1536$, max sequence length $L=96$; 13,376,273 parameters total). Each block applies causal temporal self-attention \cite{vaswani2017attention}, a spatial mean-field graph pooling layer, and a GELU feed-forward network with residual connections. To avoid $O(N^2)$ pairwise communication, each block $l$ pools hidden states of co-located agents sharing node $v$ at step $t$:
 \begin{equation}
 \bar{\mu}_t^{(l)}(v) = \frac{1}{|I_t(v)| + 1}\sum_{j \in I_t(v)} \phi^{(l)}\!\big(h_t^{(j,l)}\big), \quad \alpha_t = \sigma\!\Big(W_g\big[h_t;\,\bar{\mu}_t^{(l)}(v)\big]\Big),
 \end{equation}
 and updates $h_t \leftarrow \mathrm{LN}(h_t + \alpha_t \odot \bar{\mu}_t^{(l)}(v))$. This scatter-mean operation scales strictly as $O(N + |\mathcal{E}|)$. Three factorized output heads predict spatial transitions (6 classes, masked by graph adjacency $\mathcal{E}$), metabolic activity (4 classes mapped to sensible/latent heat $Q_{\mathrm{occ}}$), and building energy triggers (7 classes: none, portal crossing, workstation plug, $\pm\Delta T_{\mathrm{set}}$, and AC off).
-
-\subsection{Two-Stage Pretraining Objective}\label{sec4_3}
 
 In Stage~1 (epochs 1--6), we minimize multi-head cross-entropy plus soft KL distillation from \texttt{gemma3:4b} ($\alpha=0.4$) and a differentiable thermodynamic monotonicity penalty ($\beta=0.1$):
 \begin{equation}
@@ -221,27 +219,9 @@ In Stage~2 (epochs 7--10), we activate spatial mean-field pooling and add a Rose
 \end{equation}
 Optimization uses AdamW (learning rate $3\times 10^{-4}$, weight decay $0.01$, batch size 64, gradient clipping 1.0) on a Colab GPU with Drive checkpointing.
 
-\subsection{Meso-to-Macro Building RC and Microclimate Coupling}\label{sec4_4}
+\subsection{Coupled RC Energy, Microclimate, and Performance Metrics}\label{sec4_3}
 
 At each 15-min step, agent actions aggregate into zone internal heat gain $Q_{\mathrm{occ},v}$, demand-controlled ventilation load $Q_{\mathrm{OA},v}$, portal entrance infiltration $Q_{\mathrm{inf},v}=\rho_{\mathrm{air}} \kappa_{\mathrm{door}} \dot{n}_{\mathrm{door}} \Delta h$, and thermostat shifts $\Delta T_{\mathrm{set},v}$. Zone cooling demand satisfies a first-order RC thermal balance, and condenser waste heat $Q_{\mathrm{AH},v} = Q_{\mathrm{cool},v}(1 + 1/\mathrm{COP}(T_{\mathrm{canyon}}))$ feeds back into street-canyon air temperature $T_{\mathrm{canyon}}(t+1)$ with coefficient $\gamma$ calibrated across UWG literature bounds ($0.025\text{--}0.075\,^\circ\mathrm{C/MW}$).
-
-\subsection{Statistical Analysis and Baselines}\label{sec4_5}
-
-All diagnostics run on the held-out 600-trajectory validation split (57,600 steps) using the local AMD Radeon 8060S GPU. We report expected calibration error (ECE, 12 bins), symmetric Jensen--Shannon divergence (JSD), Wasserstein-1 ($W_1$) distance, 400-resample bootstrap 95\% confidence intervals, and one-sided Mann--Whitney $U$ tests with Cohen's $d$ effect sizes against a first-order empirical Markov chain, multinomial logistic regression, a 2-layer tabular MLP (23,878 params, GELU, trained 8 epochs with AdamW lr $3\times10^{-3}$), and a 2-layer GRU sequence model (178,374 params, hidden size 128, trained 8 epochs with AdamW lr $2\times10^{-3}$).
-
-\subsection{Independent Building-Level Validation}\label{sec4_6}
-
-To evaluate hourly cooling generalization without leakage, we split the 37 metered NUS BUDS district buildings into 25 training buildings and 12 strictly held-out test buildings (fixed seed 2026). Both the static hourly schedule baseline and the dynamic linear occupancy-to-cooling model are fitted solely on the 25 training buildings using daytime records (07:00--21:00) normalized by each building's 98th percentile. We then evaluate zero-shot hourly chilled-water RMSE and Pearson $r$ on the 12 unseen buildings.
-
-\subsection{Stratified Counterfactual Experimental Design}\label{sec4_7}
-
-To isolate mechanism contributions while holding building parameters, outdoor weather, infiltration physics, and population ($N=10{,}000$) constant, we define five sequential scenarios: S0 (static ASHRAE schedule), S1 (routine dynamic crowd without heat adaptation), S2 (heatwave adaptation without mean-field crowding control), S3 (adding $O(N)$ congestion equilibrium), and S4 (full closed-loop model adding street-canyon waste-heat feedback $Q_{\mathrm{AH}}$).
-
-\subsection{Urban Spatial Typologies and Planning Interventions}\label{sec4_8}
-
-We construct six district typologies around the hybrid 3D TOD baseline (Type~F): Type~A (open surface, minimal underground/mall refuge capacity, solar exposure $\times 1.10$), Type~B (continuous shaded arcade, solar $\times 0.68$, moderate refuge capacity), Type~C (centralized mall, mall capacity $\times 1.65$, underground $\times 0.35$), Type~D (high-connectivity underground network, underground capacity $\times 1.95$, setpoint $-0.6\,^\circ\mathrm{C}$), and Type~E (distributed small refuges, solar $\times 0.80$, balanced capacity, setpoint $+0.4\,^\circ\mathrm{C}$, portal buffer factor $0.55$). Five single- or bundled interventions (+30\% street shading, distributed refuges, higher underground connectivity, $+1\,^\circ\mathrm{C}$ AC setpoint, and portal vestibule buffers with infiltration factor $0.35$) are compared against the exact same Type~F baseline.
-
-\subsection{Heat Exposure and Energy Performance Metrics}\label{sec4_9}
 
 Cumulative pedestrian heat exposure is quantified in UTCI degree-hours per person over the 24-hour cycle (96 steps, $\Delta t = 0.25$~h):
 \begin{equation}
@@ -249,9 +229,19 @@ E_{\mathrm{heat}} = \frac{1}{N}\sum_{i=1}^{N}\sum_{t=1}^{T}\max\!\big(0,\, H_{i,
 \end{equation}
 with heat-stress threshold $H_{\mathrm{crit}}=26.0\,^\circ\mathrm{C}$. Agents on sun-exposed streets experience canyon UTCI; agents under shaded arcades experience reduced radiative excess; agents inside conditioned refuges experience indoor $T_{\mathrm{op}}$ near the active setpoint.
 
-\subsection{Uncertainty and Robustness Analysis}\label{sec4_10}
+\subsection{Counterfactuals, Urban Typologies, and Planning Interventions}\label{sec4_4}
 
-All typology and intervention comparisons run as paired 3-seed closed-loop GPU simulations ($N=4{,}000$, seeds $\{101, 202, 303\}$) to eliminate single-draw variance and ensure exact mathematical consistency across panels. Macro ensemble stability uses 5 seeds ($N=5{,}000$), reporting mean $\pm$ SD. Global sensitivity perturbs five core drivers ($\mathrm{UTCI}\pm3.5\,^\circ\mathrm{C}$, occupant thermal sensitivity $\pm1.5\,^\circ\mathrm{C}$, portal infiltration $\kappa_{\mathrm{door}}\pm30\%$, setpoint amplitude $\pm30\%$, and canyon feedback $\gamma\in[0.025,0.075]\,^\circ\mathrm{C/MW}$) around the 10,000-agent S4 baseline peak load (5.323~MW).
+To isolate mechanism contributions while holding building parameters, outdoor weather, infiltration physics, and population ($N=10{,}000$) constant, we define five sequential scenarios: S0 (static ASHRAE schedule), S1 (routine dynamic crowd without heat adaptation), S2 (heatwave adaptation without mean-field crowding control), S3 (adding $O(N)$ congestion equilibrium), and S4 (full closed-loop model adding street-canyon waste-heat feedback $Q_{\mathrm{AH}}$).
+
+We construct six district typologies around the hybrid 3D TOD baseline (Type~F): Type~A (open surface, minimal underground/mall refuge capacity, solar exposure $\times 1.10$), Type~B (continuous shaded arcade, solar $\times 0.68$, moderate refuge capacity), Type~C (centralized mall, mall capacity $\times 1.65$, underground $\times 0.35$), Type~D (high-connectivity underground network, underground capacity $\times 1.95$, setpoint $-0.6\,^\circ\mathrm{C}$), and Type~E (distributed small refuges, solar $\times 0.80$, balanced capacity, setpoint $+0.4\,^\circ\mathrm{C}$, portal buffer factor $0.55$). Five single- or bundled interventions (+30\% street shading, distributed refuges, higher underground connectivity, $+1\,^\circ\mathrm{C}$ AC setpoint, and portal vestibule buffers with infiltration factor $0.35$) are compared against the exact same Type~F baseline.
+
+\subsection{Validation, Baselines, and Uncertainty Analysis}\label{sec4_5}
+
+To evaluate hourly cooling generalization without leakage, we split the 37 metered NUS BUDS district buildings into 25 training buildings and 12 strictly held-out test buildings (seed 2026). Both the static hourly schedule and dynamic linear occupancy-to-cooling model are fitted solely on the 25 training buildings using daytime records (07:00--21:00) normalized by each building's 98th percentile, then evaluated zero-shot on the 12 unseen buildings.
+
+All model diagnostics run on the held-out 600-trajectory split (57,600 steps) on the local AMD Radeon 8060S GPU. We report expected calibration error (ECE, 12 bins), symmetric Jensen--Shannon divergence (JSD), Wasserstein-1 ($W_1$) distance, 400-resample bootstrap 95\% confidence intervals, and one-sided Mann--Whitney $U$ tests with Cohen's $d$ effect sizes against a first-order Markov chain, multinomial logistic regression, a 2-layer tabular MLP (23,878 params, GELU, 8 epochs, AdamW lr $3\times10^{-3}$), and a 2-layer GRU (178,374 params, hidden size 128, 8 epochs, AdamW lr $2\times10^{-3}$).
+
+Typology and intervention comparisons run as paired 3-seed closed-loop GPU simulations ($N=4{,}000$, seeds $\{101, 202, 303\}$) to ensure exact consistency across panels. Macro ensemble stability uses 5 seeds ($N=5{,}000$). Global sensitivity perturbs five core drivers ($\mathrm{UTCI}\pm3.5\,^\circ\mathrm{C}$, occupant thermal sensitivity $\pm1.5\,^\circ\mathrm{C}$, portal infiltration $\kappa_{\mathrm{door}}\pm30\%$, setpoint amplitude $\pm30\%$, and canyon feedback $\gamma\in[0.025,0.075]\,^\circ\mathrm{C/MW}$) around the 10,000-agent S4 baseline peak load (5.323~MW).
 
 \backmatter
 
