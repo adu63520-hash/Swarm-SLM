@@ -170,18 +170,17 @@ Finally, we benchmark Swarm-SLM against four progressive baselines trained on th
 
 \begin{table}[ht]
 \centering
-\caption{Progressive baselines (statistical, nonlinear, recurrent) versus Swarm-SLM on the identical 57,600-step held-out validation split (Active Top-2 excludes \texttt{Stay}, $n=27{,}212$).}\label{tab2}
-\scriptsize
-\setlength{\tabcolsep}{3.2pt}
-\begin{tabular}{@{}lccccccc@{}}
+\caption{Progressive baselines (statistical, nonlinear, recurrent) versus Swarm-SLM on the identical 57,600-step held-out validation split (Act.\ Top-2 excludes \texttt{Stay}, $n=27{,}212$).}\label{tab2}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}l@{\hspace{4pt}}rcccccc@{}}
 \toprule
-Model & Params & CE ($\downarrow$) & Top-1 (95\% CI) & Act.\ Top-2 & ECE ($\downarrow$) & JSD & $W_1$ \\
+Model & Params & CE$\downarrow$ & Top-1 (95\% CI) & Act.\ T2 & ECE$\downarrow$ & JSD & $W_1$ \\
 \midrule
-1st-Order Markov & 42 & 1.3502 & 52.8\% (52.3--53.2) & 48.28\% & 0.0047 & 0.00002 & 0.0148 \\
-Multinomial LogReg & 378 & 1.3017 & 54.1\% (53.7--54.5) & 54.05\% & 0.0183 & 0.00007 & 0.0072 \\
-Tabular MLP (no mem.) & 23,878 & 1.2729 & 55.1\% (54.7--55.5) & 54.79\% & 0.0088 & 0.00015 & 0.0378 \\
-2-Layer GRU (no MF) & 178,374 & 1.2493 & 55.9\% (55.6--56.3) & 55.50\% & 0.0077 & 0.00019 & 0.0219 \\
-\textbf{Swarm-SLM (MF)} & \textbf{13.38M} & \textbf{1.2398} & \textbf{56.3\% (55.9--56.7)} & \textbf{56.30\%} & \textbf{0.0157} & \textbf{0.00023} & \textbf{0.0350} \\
+Markov-1 & 42 & 1.3502 & 52.8\% (52.3--53.2) & 48.3\% & 0.0047 & 0.00002 & 0.015 \\
+LogReg & 378 & 1.3017 & 54.1\% (53.7--54.5) & 54.1\% & 0.0183 & 0.00007 & 0.007 \\
+MLP & 23.9k & 1.2729 & 55.1\% (54.7--55.5) & 54.8\% & 0.0088 & 0.00015 & 0.038 \\
+GRU (2L) & 178k & 1.2493 & 55.9\% (55.6--56.3) & 55.5\% & 0.0077 & 0.00019 & 0.022 \\
+\textbf{Swarm-SLM} & \textbf{13.4M} & \textbf{1.2398} & \textbf{56.3\% (55.9--56.7)} & \textbf{56.3\%} & \textbf{0.0157} & \textbf{0.00023} & \textbf{0.035} \\
 \bottomrule
 \end{tabular}
 \end{table}
