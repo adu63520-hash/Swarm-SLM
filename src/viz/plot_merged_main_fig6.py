@@ -82,41 +82,68 @@ def main() -> None:
     ax.text(x_lo + 1.5, y_lo + 0.9, "Win–Win Zone\n(Cooler + Less Energy)", fontsize=6.8, color="#166534", fontweight="bold", zorder=2)
 
     for t in typs:
-        sz = 95 + 115 * (t["peak_mw"] - 2.0)
+        sz = 58 + 38 * (t["peak_mw"] - 2.5)
         ax.scatter(
             [t["heat_exposure_deg_h"]], [t["daily_mwh"]],
             s=sz, c=t_colors[t["code"]], marker=t_markers[t["code"]],
-            edgecolors="#0F172A", lw=0.95, alpha=0.92, zorder=5,
+            edgecolors="#0F172A", lw=0.9, alpha=0.95, zorder=5 if t["code"] == "Type C" else 4,
         )
-        # Error crossbars (3-seed +-SD)
         ax.errorbar(
             [t["heat_exposure_deg_h"]], [t["daily_mwh"]],
             xerr=[t.get("heat_exposure_sd", 0.0)], yerr=[t.get("daily_sd", 0.0)],
-            fmt="none", ecolor="#334155", lw=0.9, capsize=2.0, zorder=4,
+            fmt="none", ecolor="#334155", lw=0.85, capsize=2.0, zorder=3,
         )
 
-    # Smart non-overlapping label positions relative to data bounds
     span_x, span_y = x_hi - x_lo, y_hi - y_lo
     label_offsets = {
         "Type A": (-0.16 * span_x, +0.10 * span_y, "center"),
-        "Type B": (+0.04 * span_x, -0.13 * span_y, "left"),
-        "Type C": (+0.11 * span_x, +0.06 * span_y, "left"),
-        "Type D": (+0.09 * span_x, +0.05 * span_y, "left"),
-        "Type E": (-0.01 * span_x, -0.15 * span_y, "center"),
-        "Type F": (+0.13 * span_x, -0.04 * span_y, "left"),
+        "Type B": (+0.04 * span_x, -0.14 * span_y, "left"),
+        "Type D": (+0.09 * span_x, +0.06 * span_y, "left"),
+        "Type E": (+0.00 * span_x, -0.15 * span_y, "center"),
     }
     for t in typs:
+        if t["code"] in ("Type C", "Type F"):
+            continue
         dx, dy, ha = label_offsets[t["code"]]
         ax.annotate(
             f"{t['code']}: {t['name']}\n({t['peak_mw']:.2f} MW)",
             xy=(t["heat_exposure_deg_h"], t["daily_mwh"]),
             xytext=(t["heat_exposure_deg_h"] + dx, t["daily_mwh"] + dy),
             ha=ha, va="center", fontsize=6.4,
-            fontweight="bold" if t["code"] in ("Type E", "Type F") else "normal",
-            bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="#CBD5E1", lw=0.5, alpha=0.93),
-            arrowprops=dict(arrowstyle="->", color=t_colors[t["code"]], lw=0.85, shrinkA=1, shrinkB=5),
+            fontweight="bold" if t["code"] == "Type E" else "normal",
+            bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="#CBD5E1", lw=0.5, alpha=0.94),
+            arrowprops=dict(arrowstyle="->", color=t_colors[t["code"]], lw=0.85, shrinkA=1, shrinkB=4),
             zorder=6,
         )
+
+    # Clean Zoom Inset in wide-open upper-right space separating Type C & Type F cleanly!
+    from matplotlib.patches import ConnectionPatch, Rectangle
+    ax.add_patch(Rectangle((32.8, 46.25), 3.6, 1.35, facecolor="none", edgecolor="#475569", lw=0.8, ls="--", zorder=3))
+    ax_in = ax.inset_axes([0.58, 0.56, 0.39, 0.34])
+    ax_in.set_facecolor("#F8FAFC")
+    for t in typs:
+        if t["code"] in ("Type C", "Type F"):
+            ax_in.scatter([t["heat_exposure_deg_h"]], [t["daily_mwh"]], s=105, c=t_colors[t["code"]], marker=t_markers[t["code"]], edgecolors="#0F172A", lw=0.95, zorder=5)
+            ax_in.errorbar([t["heat_exposure_deg_h"]], [t["daily_mwh"]], xerr=[t.get("heat_exposure_sd", 0.0)], yerr=[t.get("daily_sd", 0.0)], fmt="none", ecolor="#334155", lw=0.85, capsize=2.0, zorder=4)
+            if t["code"] == "Type C":
+                ax_in.text(t["heat_exposure_deg_h"] - 0.12, t["daily_mwh"] + 0.12, "Type C: Mall\n(35.2, 47.1 MWh)", fontsize=5.6, fontweight="bold", color=JOURNAL_PALETTE["crimson"], ha="right", va="bottom")
+            else:
+                ax_in.text(t["heat_exposure_deg_h"] + 0.12, t["daily_mwh"] - 0.12, "Type F: Baseline\n(34.0, 46.9 MWh)", fontsize=5.6, fontweight="bold", color=JOURNAL_PALETTE["navy"], ha="left", va="top")
+    ax_in.set_xlim(33.1, 36.1)
+    ax_in.set_ylim(46.40, 47.55)
+    ax_in.set_xticks([33.5, 34.5, 35.5])
+    ax_in.set_yticks([46.6, 47.0, 47.4])
+    ax_in.tick_params(labelsize=5.5)
+    ax_in.set_title("Zoom: Type C vs. Type F", fontsize=6.1, fontweight="bold", pad=2)
+    for sp in ax_in.spines.values():
+        sp.set_visible(True)
+        sp.set_linewidth(0.8)
+        sp.set_edgecolor("#475569")
+    ax.add_artist(ConnectionPatch(
+        xyA=(36.4, 46.92), coordsA=ax.transData,
+        xyB=(0.0, 0.50), coordsB=ax_in.transAxes,
+        arrowstyle="-|>", mutation_scale=7, lw=0.85, ls="--", color="#64748B",
+    ))
 
     ax.set_xlim(x_lo, x_hi)
     ax.set_ylim(y_lo, y_hi)
