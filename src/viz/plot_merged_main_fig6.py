@@ -166,7 +166,13 @@ def main() -> None:
         for offset, val, col in [(-hb, ve, JOURNAL_PALETTE["crimson"]), (0, vp, JOURNAL_PALETTE["navy"]), (hb, vx, JOURNAL_PALETTE["teal"])]:
             ax.text(val + (0.45 if val >= 0 else -0.45), i + offset, f"{val:+.1f}%", va="center", ha="left" if val >= 0 else "right", fontsize=6.1, color=col)
     ax.set_yticks(y)
-    ax.set_yticklabels([r["name"] for r in intv], fontsize=7.9)
+    ax.set_yticklabels(
+        [
+            "Underground expansion\npackage" if r["name"] == "Higher UG Connectivity" else r["name"]
+            for r in intv
+        ],
+        fontsize=7.9,
+    )
     ax.invert_yaxis()
     ax.set_xlabel("Paired Change vs. Type F Baseline (%)")
     lim_l = min(min(de), min(dp), min(dx)) - 6.5
