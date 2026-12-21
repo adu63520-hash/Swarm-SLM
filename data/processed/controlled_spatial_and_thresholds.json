@@ -1,0 +1,50 @@
+{
+  "design": "Strictly fixed total refuge capacity (11,700), setpoint (+0.0 C), shading (1.0x), portal buffer (1.0x), weather, N=4,000, paired seeds [101,202,303].",
+  "configs": [
+    {
+      "ug_share": 0.2,
+      "cap_ug": 2340,
+      "cap_mall": 9360,
+      "daily_mwh_mean": 46.92,
+      "daily_mwh_sd": 0.06,
+      "peak_mw_mean": 3.44,
+      "peak_mw_sd": 0.08,
+      "refuge_crowding_mean": 0.561,
+      "e_heat_26c": 34.2,
+      "e_heat_28c": 25.06,
+      "e_heat_32c": 11.91,
+      "id": "C0",
+      "label": "Centralized (20% UG / 80% Mall)"
+    },
+    {
+      "ug_share": 0.5,
+      "cap_ug": 5850,
+      "cap_mall": 5850,
+      "daily_mwh_mean": 46.82,
+      "daily_mwh_sd": 0.05,
+      "peak_mw_mean": 3.41,
+      "peak_mw_sd": 0.08,
+      "refuge_crowding_mean": 0.564,
+      "e_heat_26c": 33.86,
+      "e_heat_28c": 24.83,
+      "e_heat_32c": 11.88,
+      "id": "C1",
+      "label": "Distributed (50% UG / 50% Mall)"
+    },
+    {
+      "ug_share": 0.8,
+      "cap_ug": 9360,
+      "cap_mall": 2340,
+      "daily_mwh_mean": 43.96,
+      "daily_mwh_sd": 0.06,
+      "peak_mw_mean": 3.16,
+      "peak_mw_sd": 0.1,
+      "refuge_crowding_mean": 0.44,
+      "e_heat_26c": 33.59,
+      "e_heat_28c": 24.57,
+      "e_heat_32c": 11.67,
+      "id": "C2",
+      "label": "UG-Dominant (80% UG / 20% Mall)"
+    }
+  ]
+}

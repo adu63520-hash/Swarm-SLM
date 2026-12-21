@@ -1,0 +1,272 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[a4paper, total={7in, 10in}]{geometry}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{graphicx}
+\usepackage{helvet}
+\usepackage{authblk}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{orcidlink}
+\usepackage[super,comma,sort&compress]{natbib}\bibliographystyle{numbered}
+\usepackage[right]{lineno} \linenumbers
+
+\makeatletter
+\renewcommand{\maketitle}{\bgroup\setlength{\parindent}{0pt}
+\begin{flushleft}
+  \textbf{\Large \@title}
+
+  \vspace{0.6em}
+  \@author
+\end{flushleft}\egroup}
+\makeatother
+
+\title{Urban heat adaptation through indoor sheltering creates trade-offs between thermal protection and cooling demand}
+\date{}
+
+\author[1]{Deli Liu}
+\author[1,2,*]{Xiaoping Zhou}
+\author[1]{Yu Li}
+
+\affil[1]{Beijing University of Civil Engineering and Architecture, Beijing, China}
+\affil[2]{Lead contact}
+\affil[*]{Correspondence: zhouxiaoping@bucea.edu.cn}
+
+\begin{document}
+
+\maketitle
+
+\section*{SUMMARY}
+
+Extreme heat drives pedestrians in dense transit districts from hot streets into air-conditioned underground links and malls, yet the energy cost of this adaptation remains poorly quantified. Here we develop Swarm-SLM, a 13.38-million-parameter physics-constrained multi-agent model that couples pedestrian redistribution with building thermal dynamics and canyon waste heat. In a simulated transit district of 10,000 pedestrians, heat-responsive mobility raises daily cooling demand by 40.7\% over static schedules and 23.6\% over routine dynamic occupancy. Sequential counterfactuals show that thermal refuge seeking drives 78.2\% of the net gain, partly offset ($-$14.4\%) by congestion redistribution. Across six paired 3-seed closed-loop urban typologies, highly connected underground networks raise daily cooling by 5.3\%, whereas distributed small refuges cut energy by 8.4\%, peak load by 4.4\%, and cumulative heat exposure ($E_{\mathrm{heat}}$) by 3.1\%. Adding 30\% street shading cuts energy by 6.3\%, peak load by 5.0\%, and $E_{\mathrm{heat}}$ by 4.4\%.
+
+\section*{KEYWORDS}
+
+urban heat adaptation, cooling energy demand, transit-oriented development, multi-agent simulation, small language model, thermal refuge, climate mitigation trade-off, building energy modeling
+
+\section*{SCIENCE FOR SOCIETY}
+
+As extreme heat becomes more frequent, pedestrians increasingly seek shelter in air-conditioned buildings and transit spaces. Although this behavior can reduce heat exposure, its implications for urban cooling demand remain poorly understood. Our simulations show that heat-driven pedestrian redistribution increases daily cooling demand by 23.6\% beyond routine occupancy patterns. Expanding underground cooling infrastructure can increase energy demand with limited additional thermal protection. By comparison, distributed cooling refuges combined with complementary design measures, and increased street shading, can reduce both pedestrian heat exposure and building cooling demand. These findings highlight the importance of integrating human behavior into urban climate adaptation planning and identifying spatial strategies that protect pedestrians while limiting additional cooling requirements.
+
+\section*{INTRODUCTION}
+
+Global warming is driving stronger and more frequent urban heatwaves, leading to sharp spikes in building cooling demand \cite{zhao2021natcomms,miranda2023natsustain,falchetta2024natcomms}. Mechanical cooling protects public health, yet unequal access to cooling leaves many urban residents vulnerable \cite{khosla2021natsustain,mazzone2023natsustain,pavanello2019natsustain}. At the same time, air conditioners reject waste heat into outdoor street canyons. This waste heat raises ambient temperatures and forces cooling systems to work even harder \cite{salamanca2014jgr,bueno2013uwg,wei2025natcities,haddad2024natcities,zhang2026ncomms_ac}. Urban growth is also shifting upward into dense, multi-level districts \cite{li2024natcities_fp}. Transit-oriented development (TOD) districts combine subway concourses, underground walkways, shopping atriums, offices, and housing inside one compact three-dimensional (3D) network.
+
+Conventional urban building energy models (UBEMs) rarely capture how people change routes during extreme heat. Review studies show that most bottom-up tools rely on fixed hourly schedules \cite{kavgic2010buildenv,reinhart2016ubem,ang2020apenergy,johari2020rser,hong2020ubem10q}. However, human behavior is a major driver of real building energy demand \cite{yan2015enb,hong2017annex66,yan2017enb,obrien2020annex79,graff2026natenergy}. On hot afternoons, thousands of pedestrians leave sun-exposed streets and shelter inside air-conditioned malls and passages. These shifts increase occupant internal heat gain, demand-controlled ventilation, door-opening air infiltration, and thermostat adjustments.
+
+Human mobility follows strong daily rhythms \cite{gonzalez2008nature,song2010science,barbosa2018physrep}. Recent studies apply large language model (LLM) agents to simulate urban behavior and planning \cite{park2023genagents,zheng2025natcompsci}. Yet general-purpose LLMs with billions of parameters break down at district scale. First, text-based prompting is slow and memory-heavy when simulating 10,000 to 50,000 agents. Second, standard LLMs lack crowd-congestion priors. When many agents receive the same heatwave prompt, they suffer swarm mode collapse and crowd into the same shelter.
+
+Simple statistical models avoid memory limits but miss long-term memory and crowd feedback. Meanwhile, reliable scientific machine learning requires strict data hygiene, leakage control, and transparent provenance \cite{kapoor2023patterns,zheng2025patterns,wilkinson2016fair,gebru2021datasheets}. Here we develop Swarm-SLM, a compact 13.38-million-parameter (52 MB) small language model designed to quantify the trade-off between indoor thermal protection and urban cooling demand. Instead of verbose text, it operates on a 58-token physical--behavioral grammar grounded in empirical thermal-comfort \cite{foldvary2018ashrae,deDear1998ashrae,jendritzky2012utci} and building-energy \cite{miller2020bdg2} datasets, paired with an $O(N)$ spatial mean-field layer inspired by mean-field and potential games \cite{lasry2007mfg,monderer1996potential}. We use this tool to test how heat-driven redistribution alters district cooling demand, decompose the underlying feedback mechanisms, and identify urban design strategies that reduce both heat exposure and energy use.
+
+\section*{RESULTS}
+
+\subsection*{Empirical priors anchor a compact behavioral pretraining corpus}
+
+We anchor our pretraining corpus to four public empirical datasets rather than arbitrary rules. First, we fit logistic cooling-preference and warm-discomfort curves using 107,923 field records (85,211 preference votes) from the ASHRAE Global Thermal Comfort Database II \cite{foldvary2018ashrae}. Half of occupants prefer cooler air at $T_{\mathrm{op}} = 26.99\,^\circ\mathrm{C}$. Second, we analyze 37 simultaneously metered district buildings from the NUS BUDS Lab dataset to capture diurnal Wi-Fi occupancy and its coupling with chilled-water cooling loads (mean Pearson $r=0.40$, slope $=0.28$). Third, we extract temperate ($T_{\max}=25.1\,^\circ\mathrm{C}$) and heatwave ($T_{\max}=37.4\,^\circ\mathrm{C}$) weather profiles from the Building Data Genome Project 2 (BDG2) \cite{miller2020bdg2}. Fourth, we use 50,000 hourly ridership records from New York City MTA Manhattan TOD station complexes to capture real transit pulses.
+
+We blend these empirical priors with extreme-heat routing priors from a local text teacher (\texttt{gemma3:4b}) under strict JSON-schema constraints at zero temperature, producing 3,600 full-day (96-step, 15-min) trajectories (345,600 steps; 3,000 train, 600 held-out validation). Figure~\ref{fig1} shows tight alignment with empirical cooling preference ($\mathrm{KL}=0.0036$, $\mathrm{RMSE}=0.0383$) and diurnal indoor occupancy ($r=0.863$). During midday heatwaves ($\mathrm{UTCI}_{\max}>41\,^\circ\mathrm{C}$), movement along exposed streets falls from 23.4\% to 7.4\%, while movement through underground air-conditioned links and malls rises from 46.2\% to 66.1\%.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig01_empirical_priors_and_corpus_calibration.pdf}
+\caption{Empirical priors and corpus calibration. (A) ASHRAE Database II cooling-preference and warm-discomfort votes ($n=85{,}211$) compared with the calibrated Swarm-SLM corpus ($\mathrm{KL}=0.0036$). (B) Diurnal Manhattan TOD transit pulse, BUDS Wi-Fi indoor occupancy, and corpus rhythm ($r=0.863$). (C) Co-measured indoor Wi-Fi occupancy ratio versus normalized chilled-water cooling load across 37 district buildings. (D) Midday (11:30--16:30) pedestrian shift from exposed streets to underground AC links and mall refuges under heatwaves.}\label{fig1}
+\end{figure}
+
+\subsection*{Two-stage pretraining achieves calibrated and monotonic agent policies}
+
+Figure~\ref{fig2}A shows the six-layer Swarm-SLM architecture (13,376,273 parameters), where causal temporal attention accounts for 26.6\% (3.55M), the $O(N)$ spatial mean-field pooling layers account for 19.9\% (2.66M), and feed-forward networks account for 53.0\% (7.09M). We pretrain Swarm-SLM on a Google Colab GPU for ten epochs (Figure~\ref{fig2}B). Stage 1 (epochs 1--6) combines multi-head cross-entropy, soft distillation from \texttt{gemma3:4b}, and a differentiable monotonicity penalty, lowering validation cross-entropy from 2.1493 to 2.0339. Stage 2 (epochs 7--10) enables $O(N)$ spatial mean-field pooling and a congestion potential loss, reaching our best validation loss of 2.0307 at epoch 10 with only +9.8\% runtime overhead (13.63 s to 14.97 s per epoch).
+
+Across 57,600 held-out decision steps, stochastic multi-agent rollouts rely on calibrated probabilities \cite{guo2017calibration}. Figure~\ref{fig2}C shows low expected calibration error (ECE) across all three heads: 0.0152 (spatial), 0.0057 (metabolic), and 0.0097 (energy). Across the 2D thermal phase space of outdoor UTCI (16--44\,$^\circ$C) and indoor $T_{\mathrm{op}}$ (18--34\,$^\circ$C), predicted refuge probability increases smoothly with 100.0\% monotonic compliance (Figure~\ref{fig2}D).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig_main2_architecture_and_diagnostics.pdf}
+\caption{Swarm-SLM architecture, pretraining convergence, and diagnostic validation. (A) Six-layer drafting schematic showing 5D token embeddings, continuous physical projection, causal temporal attention, residual connections, $O(N)$ spatial mean-field pooling (red accent), and three factorized physics heads. (B) Two-stage pretraining convergence (best validation CE = 2.0307). (C) Reliability calibration diagrams across 57,600 held-out steps. (D) 2D thermodynamic phase space of AC-refuge probability (100\% monotonic).}\label{fig2}
+\end{figure}
+
+\subsection*{Heat-driven redistribution amplifies cooling loads and scales to 50,000 agents}
+
+Loading the pretrained weights onto one local AMD Radeon 8060S GPU (64 GB unified memory), we simulate a 24-hour heatwave with $N=10{,}000$ agents coupled bi-directionally to a zone-level resistance--capacitance (RC) thermal network, ventilation, door infiltration, and street-canyon waste-heat ($Q_{\mathrm{AH}}$) feedback (Figure~\ref{fig3}). Relative to the static ASHRAE schedule baseline (peak 4.551 MW, daily 56.059 MWh, portal infiltration 0.018 MW), the full Swarm-SLM model raises peak cooling by +17.0\% (5.323 MW; static sits 14.5\% lower), daily cooling by +40.7\% (78.899 MWh; static sits 28.9\% lower), and peak door infiltration by 13.3$\times$ (0.239 MW). Waste heat rejection adds $+0.302\,^\circ\mathrm{C}$ to peak street-canyon temperature. Disabling the mean-field layer triggers excessive herding (refuge crowding 0.753 vs.\ 0.563), pushing peak cooling to 5.617 MW. Enabling mean-field coupling reduces peak refuge crowding by 25.2\%.
+
+Real hardware tests from $N=100$ to $N=50{,}000$ concurrent agents confirm strict $O(N)$ scaling (Figure~\ref{fig3}D). Step latency rises linearly from 6.8 ms ($N=100$) to 580.6 ms ($N=10{,}000$) and 2,949.0 ms ($N=50{,}000$), maintaining steady throughput near 17,000 agents/s and a flat peak GPU memory footprint of 442.7 MB.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig03_macro_tod_energy_and_scalability.pdf}
+\caption{Macro-scale coupled energy dynamics and single-workstation scalability. (A) AC refuge crowding ratio for $N=10{,}000$ agents under extreme heat. (B) Coupled district cooling load ($Q_{\mathrm{cool}}$) and TOD portal infiltration surge. (C) Anthropogenic waste heat ($Q_{\mathrm{AH}}$) rejected to the street canyon and resulting air temperature. (D) Log--log step latency from 100 to 50,000 agents on one AMD Radeon 8060S GPU.}\label{fig3}
+\end{figure}
+
+\subsection*{Swarm-SLM outperforms a general-purpose 4B LLM on speed and herding}
+
+On the exact same workstation and 50 heterogeneous TOD personas during a 13:00 heatwave ($\mathrm{UTCI}=40.5\,^\circ\mathrm{C}$, indoor AC = $24.0\,^\circ\mathrm{C}$), we compare Swarm-SLM directly against local \texttt{gemma3:4b} (Ollama, structured JSON, $T=0.7$). Table~\ref{tab1} and Figure~\ref{fig4} show that \texttt{gemma3:4b} collapses 100\% of agents into only two choices (68\% underground link, 32\% mall refuge; entropy $H=0.904$ bits). Swarm-SLM spreads choices across five realistic options ($H=1.925$ bits), lowering top-1 herding by 24.0 percentage points. It completes the 50-agent step in 4.83 ms versus 12,111.1 ms for \texttt{gemma3:4b} (2,507$\times$ faster).
+
+\begin{table}[ht]
+\centering
+\caption{Head-to-head comparison between local \texttt{gemma3:4b} and Swarm-SLM on the same workstation (AMD Radeon 8060S, 64 GB unified memory) at 13:00 ($\mathrm{UTCI}=40.5\,^\circ\mathrm{C}$).}\label{tab1}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric & \texttt{gemma3:4b} & \textbf{Swarm-SLM} & Advantage \\
+\midrule
+Model footprint & $\sim$3.4 GB (Q4) & \textbf{52 MB (FP32)} & 65$\times$ smaller \\
+Action entropy $H$ (bits, max 2.585) & 0.904 & \textbf{1.925} & +1.021 bits \\
+Top-1 concentration (mode collapse) & 68.0\% & \textbf{44.0\%} & $-$24.0 pp \\
+Step latency ($N=50$, measured) & 12,111.1 ms & \textbf{4.83 ms} & \textbf{2,507$\times$ faster} \\
+Throughput (agents/s) & 4.13 & \textbf{10,347} & 2,505$\times$ higher \\
+Step time at $N=10{,}000$ & $\sim$2,422 s (ext.) & \textbf{0.581 s} (meas.) & District-scale \\
+Step time at $N=50{,}000$ & $\sim$12,111 s (ext.) & \textbf{2.949 s} (meas.) & Interactive \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig04_gemma4b_vs_swarm_slm_collapse.pdf}
+\caption{Swarm mode collapse and latency gap against local \texttt{gemma3:4b}. (A) Heatwave decision distribution for $N=50$ identical personas. (B) Log-scale single-step latency across 50, 10,000, and 50,000 agents relative to a 10 s interactive budget.}\label{fig4}
+\end{figure}
+
+\subsection*{Manhattan context and independent building energy checks support plausibility}
+
+We ground the district framework in Midtown Manhattan using real Esri ArcGIS Light Gray basemap tiles (EPSG:3857) and July 2024 MTA station coordinates and hourly ridership (Figure~\ref{fig5}A). Dashed teal lines represent a \emph{hypothetical simulated link topology} rather than verified continuously air-conditioned tunnels; official MTA documents note that subsurface stations can experience waste-heat buildup. Figure~\ref{fig5}B illustrates the vertical heat--crowd--energy feedback section. Comparing closed-loop Swarm-SLM portal flux against observed weekday ridership across the 12 busiest Manhattan hubs yields positive agreement at every station (mean Pearson $r=0.546$, $\mathrm{MAE}=0.193$; Figure~\ref{fig5}C).
+
+For order-of-magnitude energy plausibility, we compare our summer RC estimate (131.3 kWh/m$^2$/yr) against 4,074 disclosed Midtown Manhattan buildings from NYC Local Law 84 (district IQR 166.2--263.1 kWh/m$^2$/yr; Office 154.6--247.2, Multifamily 181.4--279.2, Retail 204.6--442.7, Hotel 228.7--364.7). The 35--60 kWh/m$^2$/yr gap below the annual IQR aligns with winter heating and domestic hot water omitted from our summer-only model. More directly, a cross-building split of the 37 metered NUS BUDS buildings (25 train, 12 held-out test buildings; note that the aggregate 37-building diurnal profile anchored the corpus rhythm, whereas the 25/12 split tests unseen cross-building chilled-water prediction) shows that dynamic occupancy reduces hourly cooling RMSE from 0.2511 (static hourly schedule) to 0.2433 ($-$3.1\%, mean $r=0.388$).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig06_manhattan_tod_field_validation.pdf}
+\caption{District-scale Midtown Manhattan GIS context and diurnal ridership check. (A) Real Esri ArcGIS basemap with projected July 2024 MTA station complexes and ridership bubbles. Dashed teal lines show a hypothetical simulated link topology. (B) Orthogonal architectural section of the vertical heat--crowd--energy loop. (C) 24-hour heatmap comparing closed-loop Swarm-SLM portal flux with weekday ridership across the 12 busiest Manhattan hubs (mean $r=0.55$, $\mathrm{MAE}=0.193$).}\label{fig5}
+\end{figure}
+
+\subsection*{Distributed refuges and street shading cut both heat exposure and cooling demand}
+
+Table~\ref{tab2} and Figure~\ref{fig6}A decompose the sequential S0--S4 daily cooling increase (net +22.84 MWh) with building parameters, weather, portal physics, and population ($N=10{,}000$) held constant. Routine dynamic crowding (S1) adds +7.77 MWh (34.0\% of the net gain, +13.9\% over S0). Heatwave thermal adaptation (S2, uncoupled) drives the largest share (+17.85 MWh, 78.2\% of net gain; +45.7\% over S0). Congestion equilibrium (S3) offsets $-$3.30 MWh ($-$14.4\%), and canyon waste-heat feedback (S4) adds +0.52 MWh (+2.3\%) to reach 78.90 MWh (+40.7\% over S0, and +23.6\% over routine dynamic S1).
+
+\begin{table}[ht]
+\centering
+\caption{Stratified counterfactual decomposition (S0--S4) keeping building parameters, meteorology, infiltration physics, and population ($N=10{,}000$) fixed.}\label{tab2}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Scenario & Dyn. & Heat & Crowd & Waste & Peak (MW) & Daily (MWh) & Refuge $\rho$ \\
+\midrule
+S0 Static ASHRAE & $\times$ & $\times$ & $\times$ & $\times$ & 4.551 & 56.06 & 0.188 \\
+S1 + Routine crowd & $\checkmark$ & $\times$ & $\times$ & $\times$ & 4.767 & 63.83 & 0.282 \\
+S2 + Heat adapt.\ (no MF) & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & 5.617 & 81.68 & 0.753 \\
+S3 + Congestion eq. & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & 5.274 & 78.38 & 0.563 \\
+\textbf{S4 + Canyon feedback} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{5.323} & \textbf{78.90} & \textbf{0.563} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across six paired 3-seed closed-loop bundled urban scenarios (Type A--F, $N=4{,}000$; Figure~\ref{fig6}B), the open surface district (Type A) uses the least cooling ($36.86\pm0.09$ MWh) but imposes extreme cumulative heat exposure ($E_{\mathrm{heat}}=79.13$ deg$\cdot$h/person at $H_{\mathrm{crit}}=26\,^\circ\mathrm{C}$). High-connectivity underground networks (Type D) lower exposure to 33.95 deg$\cdot$h but require the highest daily cooling ($49.33\pm0.01$ MWh, +5.3\% vs.\ Type F). Crucially, distributed small refuges combined with passive measures (Type E) land inside the win--win zone, cutting daily energy by $-$8.4\% ($42.91\pm0.05$ vs.\ $46.85\pm0.06$ MWh), peak load by $-$4.4\% ($3.27\pm0.14$ vs.\ $3.42\pm0.07$ MW), and $E_{\mathrm{heat}}$ by $-$3.1\% (32.93 vs.\ 33.98 deg$\cdot$h). In paired planning interventions (Figure~\ref{fig6}C), +30\% street shading cuts energy by $-$6.3\%, peak load by $-$5.0\%, and $E_{\mathrm{heat}}$ by $-$4.4\%; +1\,$^\circ$C AC setpoint cuts energy by $-$8.3\% and peak by $-$4.7\%; and portal vestibule buffers trim energy and peak by $-$1.5\% each. Global tornado sensitivity (Figure~\ref{fig6}D) ranks outdoor UTCI ($\pm0.57$ MW) first, followed by occupant thermal sensitivity ($\pm0.13$ MW), portal infiltration ($\pm0.07$ MW), setpoint amplitude ($\pm0.06$ MW), and canyon feedback $\gamma$ ($\pm0.03$ MW).
+
+To separate pure spatial allocation from the bundled design parameters in Type A--F, Table~\ref{tab4} reports a strictly zero-confounder control experiment (C0--C2) holding total refuge capacity ($C_{\mathrm{UG}}+C_{\mathrm{Mall}}=11{,}700$), thermostat setpoint (+0.0\,$^\circ$C), solar shading (1.0$\times$), portal buffers (1.0$\times$), weather, and population ($N=4{,}000$, paired seeds $\{101,202,303\}$) identical. Moving from a centralized mall split (C0: 20\% UG / 80\% Mall) to a balanced split (C1: 50\% / 50\%) leaves cooling nearly unchanged ($-$0.2\% daily, $-$0.9\% peak) while trimming $E_{\mathrm{heat}}$ by $-$1.0\% at 26\,$^\circ$C. Reallocating the same fixed capacity predominantly underground (C2: 80\% / 20\%) lowers peak refuge crowding ($\rho$: 0.561 to 0.440), daily cooling ($-$6.3\%), peak load ($-$8.1\%), and heat exposure ($-$1.8\% to $-$2.0\%). Across all three stress thresholds ($H_{\mathrm{crit}}=26, 28, 32\,^\circ\mathrm{C}$), the exposure ranking remains strictly invariant (C2 $<$ C1 $<$ C0). These controls show that the +5.3\% cooling penalty in Type D stems primarily from its expanded capacity and $-$0.6\,$^\circ$C setpoint, whereas the $-$8.4\% savings in Type E reflect its bundled shading, setpoint, and portal-buffer measures.
+
+\begin{table}[ht]
+\centering
+\caption{Zero-confounder spatial-allocation control experiment (C0--C2) and multi-threshold heat-exposure sensitivity ($H_{\mathrm{crit}}\in\{26,28,32\}\,^\circ\mathrm{C}$), holding total refuge capacity (11,700), setpoint, shading, portal buffers, and population ($N=4{,}000$, 3 paired seeds) identical.}\label{tab4}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Config (UG / Mall) & Daily (MWh) & Peak (MW) & $\rho$ & $E_{26}$ & $E_{28}$ & $E_{32}$ \\
+\midrule
+C0 Centralized (20/80) & $46.92\pm0.06$ & $3.44\pm0.08$ & 0.561 & 34.20 & 25.06 & 11.91 \\
+C1 Distributed (50/50) & $46.82\pm0.05$ & $3.41\pm0.08$ & 0.564 & 33.86 & 24.83 & 11.88 \\
+C2 UG-dominant (80/20) & $43.96\pm0.06$ & $3.16\pm0.10$ & 0.440 & 33.59 & 24.57 & 11.67 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig_main6_counterfactuals_and_typologies.pdf}
+\caption{Counterfactual attribution, heat-exposure trade-offs, interventions, and sensitivity. (A) Stratified S0--S4 daily cooling load decomposition ($N=10{,}000$). (B) Paired 3-seed closed-loop typologies (Type A--F, $N=4{,}000$) plotting $E_{\mathrm{heat}}$ against daily cooling energy (error bars show $\pm$SD). Inset separates Type C and Type F cleanly. (C) Paired planning interventions relative to Type F (consistent with panel B). (D) Global sensitivity tornado analysis.}\label{fig6}
+\end{figure}
+
+Finally, across five progressive baselines on the identical 57,600-step held-out split (Table~\ref{tab3}), cross-entropy loss and active-decision Top-2 accuracy (excluding \texttt{Stay}, $n=27{,}212$) improve monotonically from first-order Markov (1.3502, 48.3\%) to logistic regression (1.3017, 54.1\%), MLP (1.2729, 54.8\%), 2-layer GRU (1.2493, 55.5\%), and Swarm-SLM (1.2398, 56.3\%). Mann--Whitney $U$ tests confirm significance against Markov ($U=125{,}694$, $p<10^{-10}$, $d=0.343$) and logistic regression ($U=150{,}258$, $p=3.62\times10^{-7}$, $d=0.196$).
+
+\begin{table}[ht]
+\centering
+\caption{Progressive baselines versus Swarm-SLM on the identical 57,600-step held-out split (Act.\ T2 excludes \texttt{Stay}, $n=27{,}212$).}\label{tab3}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}l@{\hspace{5pt}}rcccccc@{}}
+\toprule
+Model & Params & CE$\downarrow$ & Top-1 (95\% CI) & Act.\ T2 & ECE$\downarrow$ & JSD & $W_1$ \\
+\midrule
+Markov-1 & 42 & 1.3502 & 52.8\% (52.3--53.2) & 48.3\% & 0.0047 & 0.00002 & 0.015 \\
+LogReg & 378 & 1.3017 & 54.1\% (53.7--54.5) & 54.1\% & 0.0183 & 0.00007 & 0.007 \\
+MLP & 23.9k & 1.2729 & 55.1\% (54.7--55.5) & 54.8\% & 0.0088 & 0.00015 & 0.038 \\
+GRU (2L) & 178k & 1.2493 & 55.9\% (55.6--56.3) & 55.5\% & 0.0077 & 0.00019 & 0.022 \\
+\textbf{Swarm-SLM} & \textbf{13.4M} & \textbf{1.2398} & \textbf{56.3\% (55.9--56.7)} & \textbf{56.3\%} & \textbf{0.0157} & \textbf{0.00023} & \textbf{0.035} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{DISCUSSION}
+
+Climate adaptation and climate mitigation interact inside dense cities. Protecting pedestrians from extreme heat through indoor sheltering can inadvertently increase district cooling demand, peak electricity stress, and waste heat emitted into street canyons. In our simulated transit-oriented district, heat-responsive redistribution raises daily cooling demand by 23.6\% beyond routine dynamic occupancy (S1) and 40.7\% beyond static schedules (S0). Thermal refuge seeking accounts for 78.2\% of the sequential net gain, while congestion-driven redistribution offsets 14.4\%.
+
+Urban spatial design strongly governs this trade-off. Highly connected underground networks (Type D) increased daily cooling demand by 5.3\% while providing negligible additional reductions in cumulative heat exposure ($-$0.1\%) relative to the reference district (Type F). In contrast, distributed small refuges combined with complementary passive measures (Type E) and +30\% street shading delivered clear co-benefits, reducing both cumulative heat exposure ($-$3.1\% and $-$4.4\%) and daily cooling demand ($-$8.4\% and $-$6.3\%). Importantly, our zero-confounder control experiment (C0--C2) clarifies that these outcomes depend jointly on operational settings and geometry: expanding underground capacity at a colder setpoint drives the Type D penalty, whereas pairing passive shading, modest setpoint relaxation, and portal buffers unlocks the Type E co-benefit. Portal vestibule buffers offer a simple retrofit to shave peak infiltration loads without limiting pedestrian flow.
+
+From a modeling perspective, Swarm-SLM shows that district-scale multi-agent simulation does not require billion-parameter LLMs. Its compact 5D grammar and gated $O(N)$ spatial mean-field layer enable 50,000-agent simulation in 2.95 s per step on one workstation GPU while curbing herding collapse relative to \texttt{gemma3:4b}.
+
+Several limitations remain. First, our corpus blends empirical marginal statistics from open datasets with situational priors from \texttt{gemma3:4b}, rather than individual raw GPS trajectories. While this protects privacy and is supplemented by a 12-building unseen NUS holdout, future work should incorporate anonymized longitudinal trajectories \cite{yabe2024yjmob} and verified 3D indoor GIS graphs instead of hypothetical Manhattan underground links. Second, our RC model simulates summer cooling only; adding winter heating and hot water will align boundaries with annual LL84 energy disclosures. Third, we report sequential counterfactual attribution on one district template; multi-city tests, GRU+mean-field ablations, and coupling with mesoscale or CFD urban canopy models remain important next steps.
+
+\section*{EXPERIMENTAL PROCEDURES}
+
+\subsection*{Spatial representation and 5D behavioral grammar}
+
+We model a dense 3D TOD district as a directed graph $\mathcal{G}=(\mathcal{V},\mathcal{E})$ with seven zone types: exposed street canyon, shaded arcade/skybridge, underground link, TOD mall atrium, metro concourse, office tower zone, and residential unit. Each node stores floor area $A_v$, nominal capacity $C_v$, solar exposure, and HVAC mode. Every 15-min step ($t=1,\dots,96$), each agent receives a 5D state tuple drawn from a 58-token vocabulary covering persona, thermal sensitivity, social group, zone type, UTCI bin, indoor $T_{\mathrm{op}}$ bin, thermal shock, crowding ratio, and neighbor inflow trend. Continuous inputs $[\mathrm{UTCI}, T_{\mathrm{op}}, \rho_t, t/24]$ enter via a differentiable linear projection.
+
+\subsection*{Swarm-SLM architecture and two-stage pretraining}
+
+Swarm-SLM is a 6-layer pre-norm Transformer ($d_{\mathrm{model}}=384$, 6 heads, $d_{\mathrm{ff}}=1536$, $L=96$; 13,376,273 parameters) combining causal temporal self-attention \cite{vaswani2017attention}, gated $O(N)$ spatial mean-field pooling, and GELU feed-forward layers:
+\begin{equation}
+\bar{\mu}_t^{(l)}(v) = \frac{1}{|I_t(v)| + 1}\sum_{j \in I_t(v)} \phi^{(l)}\!\big(h_t^{(j,l)}\big), \quad \alpha_t = \sigma\!\Big(W_g\big[h_t;\,\bar{\mu}_t^{(l)}(v)\big]\Big),
+\end{equation}
+updating $h_t \leftarrow \mathrm{LN}(h_t + \alpha_t \odot \bar{\mu}_t^{(l)}(v))$. Three factorized heads output spatial transitions (6 classes, adjacency-masked), metabolic activity (4 classes), and building energy triggers (7 classes). Stage 1 (epochs 1--6) minimizes cross-entropy plus \texttt{gemma3:4b} KL distillation ($\alpha=0.4$) and a monotonicity penalty ($\beta=0.1$); Stage 2 (epochs 7--10) enables mean-field pooling and adds a Rosenthal congestion potential penalty ($\lambda=0.5$) \cite{monderer1996potential}, trained with AdamW (lr $3\times10^{-4}$, batch 64).
+
+\subsection*{Coupled RC energy, microclimate, and heat-exposure metrics}
+
+Aggregated agent actions drive internal heat gain $Q_{\mathrm{occ},v}$, demand-controlled ventilation $Q_{\mathrm{OA},v}$, portal infiltration $Q_{\mathrm{inf},v}=\rho_{\mathrm{air}} \kappa_{\mathrm{door}} \dot{n}_{\mathrm{door}} \Delta h$, and setpoint shifts $\Delta T_{\mathrm{set},v}$ inside a first-order RC zone balance. Condenser waste heat $Q_{\mathrm{AH},v}=Q_{\mathrm{cool},v}(1+1/\mathrm{COP}(T_{\mathrm{canyon}}))$ feeds back into street-canyon air temperature across UWG bounds ($\gamma\in[0.025,0.075]\,^\circ\mathrm{C/MW}$). Cumulative pedestrian outdoor-equivalent heat exposure over 24 hours ($\Delta t = 0.25$ h) is evaluated across three stress thresholds ($H_{\mathrm{crit}}\in\{26.0, 28.0, 32.0\}\,^\circ\mathrm{C}$):
+\begin{equation}
+E_{\mathrm{heat}} = \frac{1}{N}\sum_{i=1}^{N}\sum_{t=1}^{T}\max\!\big(0,\, H_{i,t} - H_{\mathrm{crit}}\big)\Delta t.
+\end{equation}
+Here $H_{i,t}$ equals outdoor canyon UTCI for agents on sun-exposed streets, a reduced radiative estimate ($T_{\mathrm{canyon}}+0.35[\mathrm{UTCI}-T_{\mathrm{canyon}}]-1.0\,^\circ\mathrm{C}$) for shaded arcades, and indoor operative temperature $T_{\mathrm{op}}$ near the active setpoint for conditioned zones. Type A--F represent \emph{bundled design scenarios} rather than single-variable causal isolates; therefore we also run a strictly controlled spatial-allocation test (C0--C2) holding total refuge capacity (11,700), setpoint (+0.0\,$^\circ$C), shading (1.0$\times$), and portal buffers (1.0$\times$) identical.
+
+\subsection*{Counterfactuals, urban typologies, and planning interventions}
+
+Sequential scenarios S0--S4 hold building parameters, weather, infiltration physics, and population ($N=10{,}000$) constant while adding routine dynamics (S1), heatwave adaptation (S2), congestion equilibrium (S3), and canyon waste-heat feedback (S4). Six typologies modify the Type F baseline: Type A (open surface, solar $\times 1.10$, minimal refuge capacity), Type B (shaded arcade, solar $\times 0.68$), Type C (centralized mall, mall capacity $\times 1.65$), Type D (underground network, underground capacity $\times 1.95$, setpoint $-0.6\,^\circ\mathrm{C}$), and Type E (distributed refuges, solar $\times 0.80$, setpoint $+0.4\,^\circ\mathrm{C}$, portal buffer 0.55). Five interventions (+30\% shading, distributed refuges, higher underground connectivity, +1\,$^\circ$C setpoint, portal buffers 0.35) are evaluated in paired 3-seed runs ($N=4{,}000$, seeds $\{101, 202, 303\}$).
+
+\subsection*{Validation, baselines, and uncertainty analysis}
+
+Hourly cooling generalization uses a strict 25/12 train/holdout split of the 37 metered NUS BUDS buildings (seed 2026). Model diagnostics on 600 held-out trajectories (57,600 steps) report ECE (12 bins), JSD, Wasserstein-1 distance, bootstrap 95\% CIs, and Mann--Whitney $U$ tests against first-order Markov, multinomial logistic regression, a 2-layer MLP (23,878 params), and a 2-layer GRU (178,374 params). Macro uncertainty uses 5 seeds ($N=5{,}000$), and tornado sensitivity perturbs five drivers around the 10,000-agent S4 peak (5.323 MW).
+
+\section*{RESOURCE AVAILABILITY}
+
+All source code, schema files, provenance checksums, Colab pretraining notebook, and evaluation scripts are publicly available at \url{https://github.com/adu63520-hash/Swarm-SLM}. Upstream datasets are publicly accessible: ASHRAE Global Thermal Comfort Database II (\url{https://github.com/CenterForTheBuiltEnvironment/ashrae-db-II}), NUS BUDS Lab District Wi-Fi Occupancy and Cooling (\url{https://github.com/buds-lab/elastic-buildings}), Building Data Genome Project 2 (\url{https://github.com/buds-lab/building-data-genome-project-2}), NYC MTA Subway Hourly Ridership (\url{https://data.ny.gov/resource/wujg-7c2s}), and NYC Local Law 84 Disclosure (\url{https://data.cityofnewyork.us/d/5zyy-y8am}). GIS basemap tiles are sourced from Esri ArcGIS World Light Gray Base.
+
+\section*{ACKNOWLEDGMENTS}
+
+No funding was received for conducting this study.
+
+\section*{AUTHOR CONTRIBUTIONS}
+
+D.L.: Writing -- original draft, Writing -- review \& editing, Methodology, Conceptualization. X.Z.: Writing -- review \& editing, Supervision, Methodology. Y.L.: Methodology, Conceptualization.
+
+\section*{DECLARATION OF INTERESTS}
+
+The authors declare no competing financial interests or personal relationships that could have appeared to influence this work.
+
+\section*{DECLARATION OF GENERATIVE AI AND AI-ASSISTED TECHNOLOGIES IN THE WRITING PROCESS}
+
+The initial draft of this manuscript and all figures were created by the authors. During the preparation of this work, the authors used generative AI tools for English language polishing and code assistance. After using these tools, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
+
+\bibliography{references}
+
+\end{document}
