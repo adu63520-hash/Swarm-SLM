@@ -147,7 +147,7 @@ def main() -> None:
 
     ax.set_xlim(x_lo, x_hi)
     ax.set_ylim(y_lo, y_hi)
-    ax.set_xlabel(r"Cumulative Heat Exposure $E_{\mathrm{heat}}$ (UTCI deg$\cdot$h / person)")
+    ax.set_xlabel(r"Heat-Exposure Proxy $E_{\mathrm{heat}}$ ($^\circ$C$\cdot$h / person)")
     ax.set_ylabel("Daily Cooling Energy (MWh, 3-Seed Mean)")
     ax.set_title("(b) Heat Exposure vs. Cooling Trade-off (Type A–F)")
 
